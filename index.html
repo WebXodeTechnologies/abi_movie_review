@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="Discover, watch and review your favourite movies on CineScope."
+    />
+
+    <title>CineScope | Discover. Watch. Review.</title>
+
+    <link rel="stylesheet" href="css/variable.css" />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/component.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+
+    <script type="module" src="js/main.js"></script>
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <nav class="navbar container" aria-label="Main navigation">
+        <a href="index.html" class="logo"> Cine<span>Scope</span> </a>
+
+        <div class="nav-links">
+          <a href="index.html" class="active">Home</a>
+          <a href="#movies">Explore</a>
+          <a href="watchlist.html">Watchlist</a>
+        </div>
+
+        <a href="signin.html" id="authLink" class="btn btn-primary">
+          Sign In
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container hero-content">
+          <span class="eyebrow">THE WORLD OF CINEMA</span>
+
+          <h1>
+            Every movie.<br />
+            A new <span>experience.</span>
+          </h1>
+
+          <p>
+            Discover incredible stories, explore your favourite genres and share
+            your passion for cinema.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#movies" class="btn btn-primary"> Explore Movies </a>
+
+            <a href="signup.html" class="btn btn-outline"> Join CineScope </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Movie Discovery -->
+      <section class="movie-section container" id="movies">
+        <div class="section-heading">
+          <span class="eyebrow">FIND YOUR NEXT FAVOURITE</span>
+          <h2>Discover Movies</h2>
+          <p>Explore a world of unforgettable stories.</p>
+        </div>
+
+        <!-- Search and Language Filter -->
+        <div class="filter-bar">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search movies by title..."
+            aria-label="Search movies"
+          />
+
+          <select id="languageFilter" aria-label="Filter by language">
+            <option value="all">All Languages</option>
+            <option value="English">English</option>
+            <option value="Tamil">Tamil</option>
+          </select>
+        </div>
+
+        <!-- Genre Filters -->
+        <div class="genre-list" id="genreList" aria-label="Movie genres">
+          <button class="genre-btn active" data-genre="all" aria-pressed="true">
+            All Movies
+          </button>
+
+          <button class="genre-btn" data-genre="Action" aria-pressed="false">
+            Action
+          </button>
+
+          <button class="genre-btn" data-genre="Sci-Fi" aria-pressed="false">
+            Sci-Fi
+          </button>
+
+          <button class="genre-btn" data-genre="Thriller" aria-pressed="false">
+            Thriller
+          </button>
+
+          <button class="genre-btn" data-genre="Animation" aria-pressed="false">
+            Animation
+          </button>
+
+          <button class="genre-btn" data-genre="Drama" aria-pressed="false">
+            Drama
+          </button>
+        </div>
+
+        <p id="movieCount" class="movie-count" aria-live="polite"></p>
+
+        <!-- Dynamic Movie Cards -->
+        <div id="movieContainer" class="movie-grid" aria-busy="true">
+          <p class="status-message">Loading movies...</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-content">
+        <a href="index.html" class="logo"> Cine<span>Scope</span> </a>
+
+        <p>Discover. Watch. Review.</p>
+
+        <small>&copy; 2026 CineScope.</small>
+      </div>
+    </footer>
+  </body>
+</html>

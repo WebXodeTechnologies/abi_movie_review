@@ -1,0 +1,28 @@
+:root {
+    /* Colours */
+    --color-bg: #0b0d14;
+    --color-surface: #171923;
+    --color-surface-hover: #20232e;
+    --color-primary: #e50914;
+    --color-primary-hover: #c40812;
+    --color-text: #f8fafc;
+    --color-muted: #a1a1aa;
+    --color-border: #2a2d38;
+    --color-rating: #fbbf24;
+
+    /* Typography */
+    --font-family: Inter, "Segoe UI", Arial, sans-serif;
+
+    /* Layout */
+    --container-width: 1440px;
+    --header-height: 76px;
+
+    /* Border Radius */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+
+    /* Effects */
+    --transition: 200ms ease;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}

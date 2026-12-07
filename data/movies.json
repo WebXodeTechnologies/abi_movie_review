@@ -1,0 +1,47 @@
+[
+    {
+        "id": 1,
+        "title": "Interstellar",
+        "genre": "Sci-Fi",
+        "year": 2014,
+        "rating": 8.7,
+        "language": "English",
+        "poster": "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg"
+    },
+    {
+        "id": 2,
+        "title": "Inception",
+        "genre": "Sci-Fi",
+        "year": 2010,
+        "rating": 8.8,
+        "language": "English",
+        "poster": "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg"
+    },
+    {
+        "id": 3,
+        "title": "Vikram",
+        "genre": "Action",
+        "year": 2022,
+        "rating": 8.3,
+        "language": "Tamil",
+        "poster": "https://www.impawards.com/intl/india/2022/posters/vikram.jpg"
+    },
+    {
+        "id": 4,
+        "title": "The Dark Knight",
+        "genre": "Action",
+        "year": 2008,
+        "rating": 9.0,
+        "language": "English",
+        "poster": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg"
+    },
+    {
+        "id": 5,
+        "title": "Ratatouille",
+        "genre": "Animation",
+        "year": 2007,
+        "rating": 8.1,
+        "language": "English",
+        "poster": "https://image.tmdb.org/t/p/w500/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg"
+    }
+]
