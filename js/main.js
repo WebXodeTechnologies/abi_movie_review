@@ -4,129 +4,223 @@ import {
     createMovieCard
 } from "./movies.js";
 
-// DOM References
-const elements = {
-    movieContainer: document.getElementById("movieContainer"),
-    searchInput: document.getElementById("searchInput"),
-    languageFilter: document.getElementById("languageFilter"),
-    genreList: document.getElementById("genreList"),
-    movieCount: document.getElementById("movieCount")
-};
+import {
+    getSession,
+    clearSession
+} from "./storage.js";
 
+// ========================================
+// DOM Elements
+// ========================================
+
+const movieContainer = document.getElementById("movieContainer");
+const searchInput = document.getElementById("searchInput");
+const languageFilter = document.getElementById("languageFilter");
+const genreList = document.getElementById("genreList");
+const movieCount = document.getElementById("movieCount");
+const navAuth = document.getElementById("navAuth");
+
+// ========================================
 // Application State
+// ========================================
+
 const state = {
     movies: [],
-    filters: {
-        search: "",
-        genre: "all",
-        language: "all"
-    }
+    search: "",
+    genre: "all",
+    language: "all"
 };
 
-/**
- * Display a status message.
- */
+// ========================================
+// Display Messages
+// ========================================
+
 function showMessage(message) {
+    if (!movieContainer) return;
+
     const paragraph = document.createElement("p");
 
-    paragraph.className = "status-message";
+    paragraph.className = "empty-message";
     paragraph.textContent = message;
 
-    elements.movieContainer.replaceChildren(paragraph);
+    movieContainer.replaceChildren(paragraph);
 }
 
-/**
- * Render the filtered movie collection.
- */
+// ========================================
+// Render Movies
+// ========================================
+
 function renderMovies() {
-    const movies = filterMovies(
-        state.movies,
-        state.filters
-    );
+    if (!movieContainer) return;
 
-    elements.movieCount.textContent =
-        `${movies.length} movie${movies.length === 1 ? "" : "s"} found`;
+    const filteredMovies = filterMovies(state.movies, {
+        search: state.search,
+        genre: state.genre,
+        language: state.language
+    });
 
-    if (movies.length === 0) {
-        showMessage("No movies found. Try another search.");
+    movieContainer.replaceChildren();
+
+    if (movieCount) {
+        movieCount.textContent =
+            `${filteredMovies.length} movies found`;
+    }
+
+    if (filteredMovies.length === 0) {
+        showMessage("No movies found.");
         return;
     }
 
     const fragment = document.createDocumentFragment();
 
-    movies.forEach(movie => {
+    filteredMovies.forEach(movie => {
         fragment.appendChild(createMovieCard(movie));
     });
 
-    elements.movieContainer.replaceChildren(fragment);
+    movieContainer.appendChild(fragment);
 }
 
-/**
- * Handle genre selection.
- */
-function handleGenreChange(event) {
-    const button = event.target.closest("[data-genre]");
+// ========================================
+// Search Functionality
+// ========================================
 
-    if (!button) {
-        return;
-    }
+function initializeSearch() {
+    if (!searchInput) return;
 
-    state.filters.genre = button.dataset.genre;
+    searchInput.addEventListener("input", event => {
+        state.search = event.target.value.trim();
 
-    elements.genreList
-        .querySelectorAll("[data-genre]")
-        .forEach(item => {
-            const isActive = item === button;
+        renderMovies();
+    });
+}
 
-            item.classList.toggle("active", isActive);
-            item.setAttribute("aria-pressed", String(isActive));
+// ========================================
+// Language Filtering
+// ========================================
+
+function initializeLanguageFilter() {
+    if (!languageFilter) return;
+
+    languageFilter.addEventListener("change", event => {
+        state.language = event.target.value;
+
+        renderMovies();
+    });
+}
+
+// ========================================
+// Genre Filtering
+// ========================================
+
+function initializeGenreFilter() {
+    if (!genreList) return;
+
+    genreList.addEventListener("click", event => {
+        const button = event.target.closest("[data-genre]");
+
+        if (!button) return;
+
+        state.genre = button.dataset.genre;
+
+        genreList.querySelectorAll("[data-genre]")
+            .forEach(item => {
+                item.classList.remove("active");
+            });
+
+        button.classList.add("active");
+
+        renderMovies();
+    });
+}
+
+// ========================================
+// Authentication Navigation
+// ========================================
+
+function updateAuthNavigation() {
+    if (!navAuth) return;
+
+    try {
+        const session = getSession();
+
+        navAuth.replaceChildren();
+
+        // Guest user
+        if (!session) {
+            const signinLink = document.createElement("a");
+
+            signinLink.href = "signin.html";
+            signinLink.className = "btn btn-primary";
+            signinLink.textContent = "Sign In";
+
+            navAuth.appendChild(signinLink);
+
+            return;
+        }
+
+        // Signed-in user
+        const username = document.createElement("span");
+
+        username.className = "nav-username";
+        username.textContent = session.name || "User";
+
+        // Logout button
+        const logoutButton = document.createElement("button");
+
+        logoutButton.type = "button";
+        logoutButton.className = "btn btn-outline";
+        logoutButton.textContent = "Logout";
+
+        logoutButton.addEventListener("click", () => {
+            try {
+                clearSession();
+
+                window.location.href = "index.html";
+
+            } catch (error) {
+                console.error("Logout failed:", error);
+            }
         });
 
-    renderMovies();
+        navAuth.append(username, logoutButton);
+
+    } catch (error) {
+        console.error("Authentication navigation failed:", error);
+    }
 }
 
-/**
- * Register application event listeners.
- */
-function registerEvents() {
-    elements.searchInput.addEventListener("input", event => {
-        state.filters.search = event.target.value;
-        renderMovies();
-    });
+// ========================================
+// Initialize Application
+// ========================================
 
-    elements.languageFilter.addEventListener("change", event => {
-        state.filters.language = event.target.value;
-        renderMovies();
-    });
-
-    elements.genreList.addEventListener(
-        "click",
-        handleGenreChange
-    );
-}
-
-/**
- * Initialize the homepage.
- */
 async function initializeApp() {
+
+    updateAuthNavigation();
+
+    initializeSearch();
+    initializeLanguageFilter();
+    initializeGenreFilter();
+
+    if (!movieContainer) return;
+
     try {
-        elements.movieContainer.setAttribute("aria-busy", "true");
+        showMessage("Loading movies...");
 
         state.movies = await fetchMovies();
 
-        registerEvents();
         renderMovies();
 
+        console.log("Movies loaded:", state.movies.length);
+
     } catch (error) {
-        console.error("CineScope initialization failed:", error);
+        console.error("Movie loading failed:", error);
 
-        showMessage(
-            "Unable to load movies. Please refresh the page."
-        );
-
-    } finally {
-        elements.movieContainer.setAttribute("aria-busy", "false");
+        showMessage("Unable to load movies. Please try again.");
     }
 }
+
+// ========================================
+// Application Entry Point
+// ========================================
 
 initializeApp();
