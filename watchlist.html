@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Watchlist | Cinevora</title>
+
+    <link rel="stylesheet" href="./css/variable.css">
+    <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/responsive.css">
+    <link rel="stylesheet" href="./css/component.css">
+</head>
+
+<body class="watchlist-page">
+
+    <header class="watchlist-header">
+
+        <a href="index.html" class="watchlist-logo">
+            Cine<span>vora</span>
+        </a>
+
+        <nav class="watchlist-nav">
+            <a href="index.html">Home</a>
+
+            <a href="explore.html">Explore</a>
+
+            <a href="watchlist.html"
+               class="active"
+               aria-current="page">
+                Watchlist
+            </a>
+        </nav>
+
+        <div class="nav-auth" id="navAuth">
+            <a href="signin.html" class="btn btn-primary">
+                Sign In
+            </a>
+        </div>
+
+    </header>
+
+    <main class="watchlist-container">
+
+        <section class="watchlist-heading">
+
+            <span class="watchlist-eyebrow">
+                YOUR PERSONAL COLLECTION
+            </span>
+
+            <h1>My Watchlist</h1>
+
+            <p>Your next cinematic adventure starts here.</p>
+
+        </section>
+
+        <div class="watchlist-toolbar">
+
+            <p id="watchlistCount" aria-live="polite">
+                0 saved movies
+            </p>
+
+            <a href="index.html" class="watchlist-explore">
+                Explore Movies &rarr;
+            </a>
+
+        </div>
+
+        <div id="watchlistMessage" role="status"></div>
+
+        <section id="watchlistContainer"
+                 class="watchlist-grid">
+
+            <p>Loading your watchlist...</p>
+
+        </section>
+
+    </main>
+
+    <footer class="watchlist-footer">
+
+        <a href="index.html" class="watchlist-logo">
+            Cine<span>vora</span>
+        </a>
+
+        <p>Beyond the Screen.</p>
+
+        <p>&copy; 2026 Cinevora.</p>
+
+    </footer>
+
+    <script type="module" src="./js/main.js"></script>
+    <script type="module" src="./js/watchlist.js"></script>
+
+</body>
+</html>
