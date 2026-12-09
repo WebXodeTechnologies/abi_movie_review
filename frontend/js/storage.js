@@ -153,10 +153,21 @@ export function saveReview(movieId, rating, comment) {
 // Watchlist Storage
 // ========================================
 
-const WATCHLIST_KEY = "cinescope_watchlist";
+const WATCHLIST_KEY = "cinevora_watchlist";
+const LEGACY_WATCHLIST_KEY = "cinescope_watchlist";
 
 function getWatchlistRecords() {
-    const records = readStorage(WATCHLIST_KEY, []);
+    let records = readStorage(WATCHLIST_KEY, null);
+
+    if (records === null) {
+        const legacyRecords = readStorage(LEGACY_WATCHLIST_KEY, []);
+        if (Array.isArray(legacyRecords) && legacyRecords.length > 0) {
+            writeStorage(WATCHLIST_KEY, legacyRecords);
+            records = legacyRecords;
+        } else {
+            records = [];
+        }
+    }
 
     if (!Array.isArray(records)) {
         throw new Error("Invalid watchlist storage.");

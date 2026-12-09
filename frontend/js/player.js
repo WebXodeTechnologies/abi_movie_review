@@ -1,11 +1,11 @@
-import { getSession } from "./storage.js";
+import { MOVIES_API_URL } from "./config.js";
+import { getCurrentUser } from "./auth_api.js";
 
 // ========================================
 // API Configuration
 // ========================================
 
-const API_BASE_URL =
-    "http://localhost:5000/api/movies";
+const API_BASE_URL = MOVIES_API_URL;
 
 // ========================================
 // DOM Elements
@@ -56,13 +56,13 @@ function getMovieId() {
 // Authentication Guard
 // ========================================
 
-function checkAuthentication(movieId) {
+async function checkAuthentication(movieId) {
 
     try {
 
-        const session = getSession();
+        const user = await getCurrentUser();
 
-        if (session?.id) {
+        if (user?.id) {
 
             return true;
         }
@@ -270,7 +270,7 @@ async function initializePlayer() {
 
     // Verify authentication before loading video
 
-    if (!checkAuthentication(movieId)) {
+    if (!(await checkAuthentication(movieId))) {
 
         return;
     }

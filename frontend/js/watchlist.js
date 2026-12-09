@@ -1,3 +1,4 @@
+import { getCurrentUser } from "./auth_api.js";
 import {
     getSession,
     getWatchlist,
@@ -131,7 +132,9 @@ async function initializeWatchlist() {
     if (!container) return;
 
     try {
-        if (!getSession()) {
+        const user = await getCurrentUser().catch(() => null);
+
+        if (!user?.id) {
             count.textContent = "0 saved movies";
 
             renderEmptyState(container, true);
@@ -142,20 +145,37 @@ async function initializeWatchlist() {
         // Dynamic import avoids circular initialization
         const {
             fetchMovies,
+            fetchMovieById,
             createMovieCard
         } = await import("./movies.js");
 
         const movies = await fetchMovies();
+        const movieMap = new Map(
+            movies.map(movie => [
+                String(movie.id),
+                movie
+            ])
+        );
+
+        const initialRecords = getWatchlist();
+        const missingIds = initialRecords
+            .map(record => record.movieId)
+            .filter(id => !movieMap.has(id));
+
+        if (missingIds.length > 0) {
+            const extraMovies = await Promise.allSettled(
+                missingIds.map(id => fetchMovieById(id))
+            );
+
+            extraMovies.forEach(result => {
+                if (result.status === "fulfilled" && result.value) {
+                    movieMap.set(String(result.value.id), result.value);
+                }
+            });
+        }
 
         function renderWatchlist() {
             const records = getWatchlist();
-
-            const movieMap = new Map(
-                movies.map(movie => [
-                    String(movie.id),
-                    movie
-                ])
-            );
 
             const savedMovies = records
                 .map(record => movieMap.get(record.movieId))

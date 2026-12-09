@@ -688,10 +688,19 @@ body.details-page {
 }
 
 .details-actions .review-btn {
+    width: auto;
+    margin-top: 0;
     padding: 12px 24px;
     border-radius: 8px;
     font-size: 14px;
     font-weight: 600;
+}
+
+.details-actions .btn {
+    min-height: 42px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
 }
 
 /* Reviews Section */

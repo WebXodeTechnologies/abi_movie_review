@@ -1,3 +1,5 @@
+import { MOVIES_API_URL } from "./config.js";
+import { getCurrentUser } from "./auth_api.js";
 import { getSession } from "./storage.js";
 import { initializeReviews } from "./reviews.js";
 import { createWatchlistButton } from "./watchlist.js";
@@ -6,9 +8,7 @@ import { createWatchlistButton } from "./watchlist.js";
 // API Configuration
 // ========================================
 
-const API_BASE_URL = "http://localhost:5000/api/movies";
-
-const MOVIES_URL = `${API_BASE_URL}/popular`;
+const MOVIES_URL = `${MOVIES_API_URL}/popular`;
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/w500";
 
@@ -77,6 +77,16 @@ const LANGUAGE_NAMES = new Intl.DisplayNames(
 // Normalize TMDB Movie Data
 // ========================================
 
+function formatLanguage(code) {
+    if (!code) return "Unknown";
+
+    try {
+        return LANGUAGE_NAMES.of(code) || code;
+    } catch {
+        return code;
+    }
+}
+
 function normalizeMovie(movie) {
 
     const genreIds =
@@ -108,9 +118,7 @@ function normalizeMovie(movie) {
 
         genres: genres,
 
-        language: movie.original_language
-            ? LANGUAGE_NAMES.of(movie.original_language)
-            : "Unknown",
+        language: formatLanguage(movie.original_language),
 
         poster: movie.poster_path
             ? `${TMDB_IMAGE_URL}${movie.poster_path}`
@@ -151,6 +159,37 @@ export async function fetchMovies() {
     }
 
     return result.data.map(normalizeMovie);
+}
+
+export async function fetchMovieById(movieId) {
+    const response = await fetch(
+        `${MOVIES_API_URL}/${encodeURIComponent(movieId)}`,
+        {
+            method: "GET",
+            headers: {
+                Accept: "application/json"
+            },
+            signal: AbortSignal.timeout(15000)
+        }
+    );
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            `Failed to fetch movie: ${response.status}`
+        );
+    }
+
+    const result = await response.json();
+
+    if (!result.success || !result.data) {
+        throw new Error("Invalid movie data format.");
+    }
+
+    return normalizeMovie(result.data);
 }
 
 // ========================================
@@ -490,15 +529,24 @@ async function loadMovieDetails() {
             return;
         }
 
-        // Fetch movies from backend
+        // Sync session with backend before rendering auth-aware UI
+        await getCurrentUser().catch(() => null);
 
-        const movies = await fetchMovies();
+        // Fetch movie from popular list or fallback to movie endpoint
 
-        // Find selected movie
+        let movie = null;
+        try {
+            const movies = await fetchMovies();
+            movie = movies.find(
+                item => String(item.id) === movieId
+            ) || null;
+        } catch {
+            movie = null;
+        }
 
-        const movie = movies.find(
-            item => String(item.id) === movieId
-        );
+        if (!movie) {
+            movie = await fetchMovieById(movieId);
+        }
 
         if (!movie) {
 
@@ -547,6 +595,15 @@ async function loadMovieDetails() {
                     <p id="detailsDescription"></p>
 
                     <div class="details-actions">
+
+                        <button
+                            type="button"
+                            id="detailsWatchButton"
+                            class="btn btn-primary">
+
+                            ▶ Watch Trailer
+
+                        </button>
 
                         <button
                             type="button"
@@ -607,6 +664,14 @@ async function loadMovieDetails() {
             "detailsDescription"
         ).textContent =
             movie.description || "No description available.";
+
+        // Watch trailer button functionality
+
+        document
+            .getElementById("detailsWatchButton")
+            .addEventListener("click", () => {
+                navigateToPlayer(movie.id);
+            });
 
         // Review button functionality
 
