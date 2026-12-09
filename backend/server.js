@@ -1,5 +1,6 @@
 require("dotenv").config();
 
+const path = require("node:path");
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
@@ -20,14 +21,43 @@ const authRoutes = require("./routes/auth.routes");
 const app = express();
 
 const PORT = process.env.PORT || 5000;
-const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN;
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const FRONTEND_DIR = path.join(__dirname, "../frontend");
+
+const ALLOWED_ORIGINS = (process.env.FRONTEND_ORIGIN || "")
+    .split(",")
+    .map(origin => origin.trim())
+    .filter(Boolean);
+
+function isAllowedOrigin(origin, req) {
+    if (!origin) return true;
+    if (ALLOWED_ORIGINS.includes(origin)) return true;
+
+    if (req && req.get("host")) {
+        const sameOrigin = `${req.protocol}://${req.get("host")}`;
+        if (origin === sameOrigin) return true;
+    }
+
+    return false;
+}
 
 app.disable("x-powered-by");
 
-app.use(cors({
-    origin: FRONTEND_ORIGIN,
-    credentials: true
+if (IS_PRODUCTION) {
+    app.set("trust proxy", 1);
+}
+
+app.use(cors((req, callback) => {
+    const requestOrigin = req.header("Origin");
+
+    if (isAllowedOrigin(requestOrigin, req)) {
+        return callback(null, {
+            origin: requestOrigin || true,
+            credentials: true
+        });
+    }
+
+    return callback(null, { origin: false });
 }));
 
 app.use(express.json({ limit: "16kb" }));
@@ -43,8 +73,8 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// Root endpoint
-app.get("/", (req, res) => {
+// API root endpoint
+app.get("/api", (req, res) => {
     res.json({
         success: true,
         message: "Welcome to Cinevora API"
@@ -58,10 +88,9 @@ async function startServer() {
     try {
         if (
             !process.env.SESSION_SECRET ||
-            process.env.SESSION_SECRET.length < 32 ||
-            !FRONTEND_ORIGIN
+            process.env.SESSION_SECRET.length < 32
         ) {
-            throw new Error("Missing server configuration");
+            throw new Error("SESSION_SECRET must be at least 32 characters");
         }
 
         // Connect MongoDB
@@ -97,7 +126,7 @@ async function startServer() {
             if (
                 req.method === "POST" &&
                 req.headers.origin &&
-                req.headers.origin !== FRONTEND_ORIGIN
+                !isAllowedOrigin(req.headers.origin, req)
             ) {
                 return res.status(403).json({
                     success: false,
@@ -111,23 +140,45 @@ async function startServer() {
         // Authentication routes
         app.use("/api/auth", authRoutes);
 
-        // Unknown endpoints
-        app.use((req, res) => {
+        // Unknown API endpoints
+        app.use("/api", (req, res) => {
             res.status(404).json({
                 success: false,
                 message: "Endpoint not found"
             });
         });
 
+        // Serve frontend static assets
+        app.use(express.static(FRONTEND_DIR));
+
+        // Unknown frontend routes
+        app.use((req, res) => {
+            res.status(404).json({
+                success: false,
+                message: "Resource not found"
+            });
+        });
+
         // Start server only after database connection
-        app.listen(PORT, () => {
+        const server = app.listen(PORT, () => {
             console.log(
                 `Cinevora server running at http://localhost:${PORT}`
             );
         });
 
+        const shutdown = async (signal) => {
+            console.log(`Received ${signal}. Shutting down gracefully...`);
+            server.close(async () => {
+                await mongoose.connection.close();
+                process.exit(0);
+            });
+        };
+
+        process.on("SIGINT", () => shutdown("SIGINT"));
+        process.on("SIGTERM", () => shutdown("SIGTERM"));
+
     } catch (error) {
-        console.error("Server startup failed:", error.name);
+        console.error("Server startup failed:", error.message || error.name);
 
         process.exit(1);
     }

@@ -1,6 +1,8 @@
 const https = require("node:https");
 
-const TMDB_BASE_URL = process.env.TMDB_BASE_URL;
+const TMDB_BASE_URL = (
+    process.env.TMDB_BASE_URL || "https://api.themoviedb.org/3"
+).replace(/\/+$/, "");
 const TMDB_API_KEY = process.env.TMDB_API_KEY;
 
 const REQUEST_TIMEOUT = 15000;
@@ -8,12 +10,15 @@ const REQUEST_TIMEOUT = 15000;
 async function fetchFromTMDB(endpoint, params = {}) {
 
     // Validate environment configuration
-    if (!TMDB_BASE_URL || !TMDB_API_KEY) {
-        throw new Error("TMDB configuration is missing");
+    if (!TMDB_API_KEY) {
+        throw new Error("TMDB_API_KEY is missing");
     }
 
     // Construct TMDB API URL
-    const url = new URL(`${TMDB_BASE_URL}${endpoint}`);
+    const normalizedEndpoint = endpoint.startsWith("/")
+        ? endpoint
+        : `/${endpoint}`;
+    const url = new URL(`${TMDB_BASE_URL}${normalizedEndpoint}`);
 
     url.search = new URLSearchParams({
         ...params,

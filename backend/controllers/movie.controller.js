@@ -71,7 +71,7 @@ async function getMovieTrailer(req, res) {
             ].filter(Boolean))
         ];
 
-        const results = await Promise.all(
+        const results = await Promise.allSettled(
             languages.map(language =>
                 fetchFromTMDB(`/movie/${id}/videos`, {
                     language
@@ -79,7 +79,15 @@ async function getMovieTrailer(req, res) {
             )
         );
 
-        const videos = results.flatMap(result =>
+        const fulfilledResults = results
+            .filter(result => result.status === "fulfilled")
+            .map(result => result.value);
+
+        if (fulfilledResults.length === 0) {
+            throw new Error("Unable to fetch videos from TMDB");
+        }
+
+        const videos = fulfilledResults.flatMap(result =>
             Array.isArray(result.results)
                 ? result.results
                 : []
@@ -119,7 +127,46 @@ async function getMovieTrailer(req, res) {
     }
 }
 
+// Get movie details by ID
+async function getMovieById(req, res) {
+    const { id } = req.params;
+
+    if (!/^[1-9]\d*$/.test(id)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid movie ID"
+        });
+    }
+
+    try {
+        const movie = await fetchFromTMDB(`/movie/${id}`, {
+            language: "en-US"
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: movie
+        });
+
+    } catch (error) {
+        console.error("Movie detail fetching failed:", error.message);
+
+        if (error.message.includes("404")) {
+            return res.status(404).json({
+                success: false,
+                message: "Movie not found"
+            });
+        }
+
+        return res.status(502).json({
+            success: false,
+            message: "Unable to fetch movie details"
+        });
+    }
+}
+
 module.exports = {
     getPopularMovies,
+    getMovieById,
     getMovieTrailer
 };

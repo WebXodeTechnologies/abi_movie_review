@@ -11,7 +11,7 @@ function showMessage(message, type = "error") {
     if (!authMessage) return;
 
     authMessage.textContent = message;
-    authMessage.className = `auth-message ${type}`;
+    authMessage.className = `auth-message ${type} ${type}-message`;
     authMessage.style.color =
         type === "success" ? "#22c55e" : "#ef4444";
 }
@@ -212,9 +212,22 @@ function checkRegistrationStatus() {
     }
 }
 
+function preserveRedirectOnAuthLinks() {
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get("redirect");
+
+    if (!redirect) return;
+
+    document.querySelectorAll('.auth-footer a[href="signup.html"], .auth-footer a[href="signin.html"]').forEach(link => {
+        const target = link.getAttribute("href");
+        link.href = `${target}?redirect=${encodeURIComponent(getSafeRedirect())}`;
+    });
+}
+
 // Initialize authentication
 function initializeAuth() {
     initializePasswordToggle();
+    preserveRedirectOnAuthLinks();
 
     if (signupForm) {
         signupForm.addEventListener("submit", handleSignup);

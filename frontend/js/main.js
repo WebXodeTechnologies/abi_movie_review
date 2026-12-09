@@ -7,7 +7,7 @@ import {
 import {
     getCurrentUser,
     logoutUser
-} from "./auth-api.js";
+} from "./auth_api.js";
 
 // ========================================
 // DOM Elements
@@ -124,10 +124,10 @@ function initializeGenreFilter() {
 
         genreList.querySelectorAll("[data-genre]")
             .forEach(item => {
-                item.classList.remove("active");
+                const isSelected = item === button;
+                item.classList.toggle("active", isSelected);
+                item.setAttribute("aria-pressed", String(isSelected));
             });
-
-        button.classList.add("active");
 
         renderMovies();
     });
@@ -196,6 +196,29 @@ async function updateAuthNavigation() {
 // Initialize Application
 // ========================================
 
+function populateLanguageOptions(movies) {
+    if (!languageFilter) return;
+
+    const existingValues = new Set(
+        Array.from(languageFilter.options).map(option => option.value)
+    );
+
+    const extraLanguages = [
+        ...new Set(
+            movies
+                .map(movie => movie.language)
+                .filter(lang => lang && lang !== "Unknown" && !existingValues.has(lang))
+        )
+    ].sort((a, b) => a.localeCompare(b));
+
+    extraLanguages.forEach(language => {
+        const option = document.createElement("option");
+        option.value = language;
+        option.textContent = language;
+        languageFilter.appendChild(option);
+    });
+}
+
 async function initializeApp() {
 
     await updateAuthNavigation();
@@ -209,6 +232,7 @@ async function initializeApp() {
         showMessage("Loading movies...");
 
         state.movies = await fetchMovies();
+        populateLanguageOptions(state.movies);
 
         renderMovies();
 
@@ -218,6 +242,8 @@ async function initializeApp() {
         console.error("Movie loading failed:", error);
 
         showMessage("Unable to load movies. Please try again.");
+    } finally {
+        movieContainer.setAttribute("aria-busy", "false");
     }
 }
 
