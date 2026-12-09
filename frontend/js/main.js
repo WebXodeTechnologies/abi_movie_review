@@ -5,9 +5,9 @@ import {
 } from "./movies.js";
 
 import {
-    getSession,
-    clearSession
-} from "./storage.js";
+    getCurrentUser,
+    logoutUser
+} from "./auth-api.js";
 
 // ========================================
 // DOM Elements
@@ -137,16 +137,15 @@ function initializeGenreFilter() {
 // Authentication Navigation
 // ========================================
 
-function updateAuthNavigation() {
+async function updateAuthNavigation() {
     if (!navAuth) return;
 
     try {
-        const session = getSession();
+        const user = await getCurrentUser();
 
         navAuth.replaceChildren();
 
-        // Guest user
-        if (!session) {
+        if (!user) {
             const signinLink = document.createElement("a");
 
             signinLink.href = "signin.html";
@@ -158,34 +157,38 @@ function updateAuthNavigation() {
             return;
         }
 
-        // Signed-in user
         const username = document.createElement("span");
 
         username.className = "nav-username";
-        username.textContent = session.name || "User";
+        username.textContent = user.name;
 
-        // Logout button
         const logoutButton = document.createElement("button");
 
         logoutButton.type = "button";
         logoutButton.className = "btn btn-outline";
         logoutButton.textContent = "Logout";
 
-        logoutButton.addEventListener("click", () => {
+        logoutButton.addEventListener("click", async () => {
+            logoutButton.disabled = true;
+
             try {
-                clearSession();
+                await logoutUser();
 
                 window.location.href = "index.html";
 
             } catch (error) {
                 console.error("Logout failed:", error);
+                alert("Unable to logout. Please try again.");
+
+            } finally {
+                logoutButton.disabled = false;
             }
         });
 
         navAuth.append(username, logoutButton);
 
     } catch (error) {
-        console.error("Authentication navigation failed:", error);
+        console.error("Authentication check failed:", error);
     }
 }
 
@@ -195,8 +198,7 @@ function updateAuthNavigation() {
 
 async function initializeApp() {
 
-    updateAuthNavigation();
-
+    await updateAuthNavigation();
     initializeSearch();
     initializeLanguageFilter();
     initializeGenreFilter();

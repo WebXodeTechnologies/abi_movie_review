@@ -1367,3 +1367,100 @@ body.watchlist-page {
         grid-template-columns: 1fr;
     }
 }
+
+/* ========================================
+   Clickable Movie Poster
+======================================== */
+
+.playable-poster {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.playable-poster .movie-poster {
+    display: block;
+    width: 100%;
+    transition: transform 0.35s ease;
+}
+
+/* Play overlay */
+
+.play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Circular play button */
+
+.play-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    padding-left: 4px;
+    border-radius: 50%;
+    background: #e50914;
+    color: #ffffff;
+    font-size: 25px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    transform: scale(0.85);
+    transition: transform 0.3s ease;
+}
+
+/* Hover and keyboard interaction */
+
+.playable-poster:hover .play-overlay,
+.playable-poster:focus-visible .play-overlay {
+    opacity: 1;
+}
+
+.playable-poster:hover .play-icon,
+.playable-poster:focus-visible .play-icon {
+    transform: scale(1);
+}
+
+.playable-poster:hover .movie-poster {
+    transform: scale(1.05);
+}
+
+.playable-poster:focus-visible {
+    outline: 3px solid #e50914;
+    outline-offset: -3px;
+}
+
+/* Touchscreen devices */
+
+@media (hover: none) {
+    .play-overlay {
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.15);
+    }
+
+    .play-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .playable-poster .movie-poster,
+    .play-overlay,
+    .play-icon {
+        transition: none;
+    }
+}
