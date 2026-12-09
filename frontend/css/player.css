@@ -1,0 +1,344 @@
+/* ========================================
+   Player Theme
+======================================== */
+
+:root {
+    --player-bg: #0b0d14;
+    --player-surface: #171923;
+    --player-accent: #e50914;
+    --player-text: #f5f5f7;
+    --player-muted: #9ca3af;
+    --player-border: rgba(255, 255, 255, 0.1);
+}
+
+/* ========================================
+   Base Styles
+======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.player-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--player-bg);
+    color: var(--player-text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ========================================
+   Header
+======================================== */
+
+.player-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 6%;
+    border-bottom: 1px solid var(--player-border);
+    background: rgba(11, 13, 20, 0.95);
+}
+
+.player-logo {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.player-logo span {
+    color: var(--player-accent);
+}
+
+.back-btn {
+    padding: 12px 20px;
+    border: 1px solid var(--player-border);
+    border-radius: 8px;
+    font-size: 14px;
+    transition: background 0.3s ease;
+}
+
+.back-btn:hover {
+    background: var(--player-surface);
+}
+
+/* ========================================
+   Main Container
+======================================== */
+
+.player-container {
+    width: min(1200px, 92%);
+    margin: 45px auto;
+    flex: 1;
+}
+
+.player-heading {
+    margin-bottom: 25px;
+}
+
+.player-eyebrow {
+    display: inline-block;
+    color: var(--player-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+}
+
+.player-heading h1 {
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.player-heading p {
+    color: var(--player-muted);
+    line-height: 1.6;
+}
+
+/* ========================================
+   Video Player
+======================================== */
+
+.video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 200px;
+    overflow: hidden;
+    background: #000000;
+    border: 1px solid var(--player-border);
+    border-radius: 16px;
+    box-shadow: 0 15px 60px rgba(0, 0, 0, 0.4);
+}
+
+.video-container iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* ========================================
+   Loading State
+======================================== */
+
+.player-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    color: var(--player-muted);
+}
+
+.loading-spinner {
+    width: 45px;
+    height: 45px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--player-accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ========================================
+   Player Information
+======================================== */
+
+.player-information {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-top: 28px;
+    padding: 28px;
+    background: var(--player-surface);
+    border: 1px solid var(--player-border);
+    border-radius: 14px;
+}
+
+.trailer-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--player-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.player-information h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.player-information p {
+    color: var(--player-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.details-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 13px 22px;
+    background: var(--player-accent);
+    color: #ffffff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.3s ease;
+}
+
+.details-link:hover {
+    background: #b20710;
+}
+
+.youtube-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: var(--player-muted);
+    font-size: 14px;
+}
+
+.youtube-link:hover {
+    color: #ffffff;
+}
+
+/* ========================================
+   Error State
+======================================== */
+
+.player-error {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 15px;
+    padding: 20px;
+}
+
+.player-error-icon {
+    font-size: 40px;
+    color: var(--player-accent);
+}
+
+.player-error h2 {
+    font-size: 22px;
+}
+
+.player-error p {
+    color: var(--player-muted);
+    line-height: 1.6;
+}
+
+.player-message {
+    margin-top: 15px;
+    font-size: 14px;
+    color: var(--player-muted);
+}
+
+.player-message:empty {
+    display: none;
+}
+
+/* ========================================
+   Footer
+======================================== */
+
+.player-footer {
+    text-align: center;
+    padding: 25px 15px;
+    border-top: 1px solid var(--player-border);
+    color: var(--player-muted);
+    font-size: 13px;
+}
+
+.attribution {
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+.attribution a {
+    text-decoration: underline;
+}
+
+/* ========================================
+   Accessibility
+======================================== */
+
+a:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* ========================================
+   Responsive Design
+======================================== */
+
+@media (max-width: 768px) {
+
+    .player-header {
+        padding: 20px 4%;
+    }
+
+    .player-logo {
+        font-size: 25px;
+    }
+
+    .back-btn {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .player-container {
+        margin: 30px auto;
+    }
+
+    .video-container {
+        border-radius: 10px;
+    }
+
+    .player-information {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .details-link {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

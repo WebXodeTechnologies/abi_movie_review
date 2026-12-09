@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Watch your favourite movie trailers on Cinevora.">
+
+    <title>Movie Player | Cinevora</title>
+
+    <link rel="stylesheet" href="css/variable.css">
+    <link rel="stylesheet" href="css/player.css">
+
+    <script type="module" src="js/player.js"></script>
+
+</head>
+
+<body class="player-page">
+
+    <!-- Header -->
+
+    <header class="player-header">
+
+        <a href="index.html" class="player-logo">
+            Cine<span>vora</span>
+        </a>
+
+        <a href="index.html" class="back-btn">
+            &larr; Back to Movies
+        </a>
+
+    </header>
+
+    <!-- Main Player -->
+
+    <main class="player-container">
+
+        <div class="player-heading">
+
+            <span class="player-eyebrow">
+                CINEVORA THEATRE
+            </span>
+
+            <h1 id="playerTitle">
+                Movie Trailer
+            </h1>
+
+            <p id="playerSubtitle">
+                Experience the world of cinema.
+            </p>
+
+        </div>
+
+        <!-- Video Container -->
+
+        <section
+            id="videoContainer"
+            class="video-container"
+            aria-label="Movie trailer player"
+            aria-busy="true">
+
+            <div id="playerLoading" class="player-loading">
+
+                <div class="loading-spinner"></div>
+
+                <p>Loading your trailer...</p>
+
+            </div>
+
+        </section>
+
+        <!-- Player Status -->
+
+        <p
+            id="playerMessage"
+            class="player-message"
+            role="status"
+            aria-live="polite">
+        </p>
+
+        <!-- Movie Information -->
+
+        <section class="player-information">
+
+            <div>
+
+                <span class="trailer-label">
+                    MOVIE TRAILER
+                </span>
+
+                <h2 id="trailerName">
+                    Enjoy the show
+                </h2>
+
+                <p>
+                    Discover unforgettable stories,
+                    one movie at a time.
+                </p>
+
+            </div>
+
+            <a
+                id="movieDetailsLink"
+                class="details-link"
+                href="index.html">
+
+                Movie Details
+
+            </a>
+
+        </section>
+
+        <!-- External Playback Fallback -->
+
+        <a
+            id="youtubeLink"
+            class="youtube-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden>
+
+            Watch on YouTube &nearr;
+
+        </a>
+
+    </main>
+
+    <!-- Footer -->
+
+    <footer class="player-footer">
+
+        <p>&copy; 2026 Cinevora. Beyond the Screen.</p>
+
+        <p class="attribution">
+            Movie data provided by
+            <a
+                href="https://www.themoviedb.org/"
+                target="_blank"
+                rel="noopener noreferrer">
+                TMDB
+            </a>.
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
